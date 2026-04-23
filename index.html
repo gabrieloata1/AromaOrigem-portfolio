@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aroma & Origem | Cafeteria Artesanal</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fontes do Google (Playfair Display para títulos, Lora para textos) -->
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Configuração do Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Lora', 'serif'],
+                        display: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        cafe: {
+                            50: '#FAF8F5',  // Fundo principal (creme)
+                            100: '#F2EBE3', // Fundo secundário
+                            300: '#D4C3B3', // Bordas sutis
+                            500: '#A67B5B', // Cor de destaque (caramelo/dourado)
+                            800: '#4A3B32', // Texto escuro (marrom café)
+                            900: '#2C241E', // Fundo escuro (quase preto)
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Estilos base e fundo */
+        body {
+            background-color: #FAF8F5; /* cafe-50 */
+            color: #4A3B32; /* cafe-800 */
+        }
+
+        /* Navbar estilo papel/creme com sombra suave */
+        .scrolled-nav {
+            background-color: rgba(250, 248, 245, 0.95);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(74, 59, 50, 0.08);
+        }
+
+        /* Scroll Reveal Suave */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1s ease-in-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Transição de Páginas */
+        .page-content {
+            animation: fadePage 0.5s ease-in-out;
+        }
+        @keyframes fadePage {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .hidden-page { display: none; }
+
+        /* Botão Primário Customizado */
+        .btn-primary {
+            background-color: #4A3B32;
+            color: #FAF8F5;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #A67B5B;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FAF8F5; }
+        ::-webkit-scrollbar-thumb { background: #D4C3B3; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #A67B5B; }
+
+        /* Efeito zoom nas imagens de menu */
+        .img-zoom {
+            overflow: hidden;
+        }
+        .img-zoom img {
+            transition: transform 0.7s ease;
+        }
+        .img-zoom:hover img {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-cafe-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="fixed w-full top-0 z-50 transition-all duration-300 py-4" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="navigate('home')">
+                    <i class="ph ph-coffee text-cafe-800 text-3xl"></i>
+                    <span class="font-display font-bold text-2xl text-cafe-800 tracking-wide">Aroma&Origem</span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex space-x-8">
+                    <button onclick="navigate('home')" class="nav-link text-cafe-800 font-medium hover:text-cafe-500 transition-colors border-b-2 border-transparent" data-target="home">Início</button>
+                    <button onclick="navigate('sobre')" class="nav-link text-cafe-800/70 font-medium hover:text-cafe-800 transition-colors border-b-2 border-transparent" data-target="sobre">Nossa Essência</button>
+                    <button onclick="navigate('cardapio')" class="nav-link text-cafe-800/70 font-medium hover:text-cafe-800 transition-colors border-b-2 border-transparent" data-target="cardapio">Cardápio</button>
+                    <button onclick="navigate('lojas')" class="nav-link text-cafe-800/70 font-medium hover:text-cafe-800 transition-colors border-b-2 border-transparent" data-target="lojas">Lojas</button>
+                </nav>
+
+                <!-- CTA Button -->
+                <div class="hidden md:flex">
+                    <button onclick="navigate('lojas')" class="btn-primary px-6 py-2.5 rounded-none font-medium tracking-wider text-sm uppercase">
+                        Fazer Pedido
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-cafe-800 focus:outline-none">
+                        <i class="ph ph-list text-3xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cafe-50 absolute w-full top-full left-0 border-t border-cafe-300 shadow-xl">
+            <div class="px-4 py-6 space-y-4">
+                <button onclick="navigate('home')" class="w-full text-center block text-lg font-display text-cafe-800">Início</button>
+                <button onclick="navigate('sobre')" class="w-full text-center block text-lg font-display text-cafe-800">Nossa Essência</button>
+                <button onclick="navigate('cardapio')" class="w-full text-center block text-lg font-display text-cafe-800">Cardápio</button>
+                <button onclick="navigate('lojas')" class="w-full text-center block text-lg font-display text-cafe-800">Lojas</button>
+                <button onclick="navigate('lojas')" class="w-full btn-primary py-3 mt-4 text-center tracking-widest uppercase text-sm">Fazer Pedido</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTAINER DE PÁGINAS (SPA) -->
+    <main id="app-container" class="pt-20">
+
+        <!-- ================= PÁGINA 1: INÍCIO ================= -->
+        <div id="page-home" class="page-content block">
+            
+            <!-- Hero Section -->
+            <section class="relative w-full h-[85vh] min-h-[600px] flex items-center justify-center overflow-hidden">
+                <!-- Imagem de Fundo -->
+                <div class="absolute inset-0 w-full h-full">
+                    <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=2000&auto=format&fit=crop" alt="Café sendo servido" class="w-full h-full object-cover object-center scale-105 transform">
+                    <div class="absolute inset-0 bg-cafe-900/40"></div> <!-- Overlay escuro para ler o texto -->
+                </div>
+
+                <div class="relative z-10 text-center px-4 max-w-4xl mx-auto reveal">
+                    <span class="text-cafe-100 uppercase tracking-[0.3em] text-sm md:text-base font-semibold mb-4 block">Torrefação Artesanal</span>
+                    <h1 class="font-display text-5xl md:text-7xl lg:text-8xl text-white font-bold mb-6 leading-tight">O Verdadeiro Sabor <br><span class="italic font-light text-cafe-100">do Café Especial.</span></h1>
+                    <p class="text-cafe-50 text-lg md:text-xl mb-10 max-w-2xl mx-auto font-light">Do cultivo cuidadoso nas montanhas à xícara perfeita em suas mãos. Experimente a arte do café.</p>
+                    
+                    <button onclick="navigate('cardapio')" class="btn-primary px-10 py-4 text-sm md:text-base tracking-widest uppercase hover:-translate-y-1 transition-transform">
+                        Ver o Cardápio
+                    </button>
+                </div>
+            </section>
+
+            <!-- Seção 3 Pilares -->
+            <section class="py-24 bg-cafe-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+                        <div class="reveal">
+                            <i class="ph-light ph-plant text-5xl text-cafe-500 mb-4 inline-block"></i>
+                            <h3 class="font-display text-2xl font-bold mb-3 text-cafe-800">Origem Ética</h3>
+                            <p class="text-cafe-800/80 leading-relaxed">Trabalhamos diretamente com pequenos produtores, garantindo comércio justo e grãos cultivados com respeito à natureza.</p>
+                        </div>
+                        <div class="reveal" style="transition-delay: 200ms;">
+                            <i class="ph-light ph-fire text-5xl text-cafe-500 mb-4 inline-block"></i>
+                            <h3 class="font-display text-2xl font-bold mb-3 text-cafe-800">Torra Local</h3>
+                            <p class="text-cafe-800/80 leading-relaxed">Nossos grãos são torrados semanalmente em nossa própria loja para garantir o frescor e os aromas mais complexos na sua xícara.</p>
+                        </div>
+                        <div class="reveal" style="transition-delay: 400ms;">
+                            <i class="ph-light ph-coffee text-5xl text-cafe-500 mb-4 inline-block"></i>
+                            <h3 class="font-display text-2xl font-bold mb-3 text-cafe-800">Extração Perfeita</h3>
+                            <p class="text-cafe-800/80 leading-relaxed">Nossos baristas são apaixonados e treinados para extrair o melhor de cada método, seja no espresso ou no coado.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Banner Destaque -->
+            <section class="py-24 bg-cafe-100">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-16">
+                    <div class="w-full md:w-1/2 img-zoom reveal">
+                        <img src="https://images.unsplash.com/photo-1559525839-b184a4d698c7?q=80&w=1000&auto=format&fit=crop" alt="Barista preparando café" class="w-full h-[500px] object-cover shadow-2xl">
+                    </div>
+                    <div class="w-full md:w-1/2 reveal" style="transition-delay: 200ms;">
+                        <h2 class="font-display text-4xl md:text-5xl font-bold text-cafe-800 mb-6">A pausa que você <br><span class="italic text-cafe-500">merece.</span></h2>
+                        <p class="text-lg text-cafe-800/80 mb-8 leading-relaxed">
+                            Um ambiente pensado para inspirar. Venha trabalhar, ler um livro ou simplesmente jogar conversa fora acompanhado de doces artesanais assados na hora e um café inesquecível.
+                        </p>
+                        <button onclick="navigate('sobre')" class="text-cafe-800 font-bold border-b-2 border-cafe-500 pb-1 hover:text-cafe-500 transition-colors uppercase tracking-wider text-sm">
+                            Conheça nossa história
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= PÁGINA 2: SOBRE (Nossa Essência) ================= -->
+        <div id="page-sobre" class="page-content hidden-page bg-cafe-50 pt-10">
+            <!-- Header Simples -->
+            <div class="text-center py-16 px-4 reveal">
+                <span class="text-cafe-500 uppercase tracking-widest text-sm font-bold mb-2 block">Nossa História</span>
+                <h1 class="font-display text-5xl md:text-6xl font-bold text-cafe-800">Amor em cada Gota</h1>
+            </div>
+
+            <!-- Imagem e Texto -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div class="order-2 lg:order-1 reveal">
+                        <p class="text-lg text-cafe-800/80 mb-6 leading-relaxed first-letter:text-5xl first-letter:font-display first-letter:text-cafe-500 first-letter:mr-1 first-letter:float-left">
+                            Tudo começou em 2015, após uma viagem às fazendas produtoras de Minas Gerais. O aroma do café recém colhido e a dedicação das famílias que viviam daquilo nos inspirou a trazer essa mesma paixão para a cidade.
+                        </p>
+                        <p class="text-lg text-cafe-800/80 mb-6 leading-relaxed">
+                            A Aroma & Origem não é apenas uma cafeteria, é uma torrefação focada em destacar as notas sensoriais únicas de cada lote. Nós não misturamos grãos de baixa qualidade; cada xícara conta a história de um terroir específico.
+                        </p>
+                        <blockquote class="border-l-4 border-cafe-500 pl-6 my-10 italic font-display text-2xl text-cafe-800">
+                            "Nosso objetivo é fazer com que as pessoas parem por um momento e realmente prestem atenção no que estão bebendo."
+                        </blockquote>
+                        <p class="text-lg text-cafe-800/80 leading-relaxed">
+                            Acreditamos no slow coffee. Acreditamos no trabalho manual. E acima de tudo, acreditamos que um bom café aproxima as pessoas.
+                        </p>
+                    </div>
+                    <div class="order-1 lg:order-2 space-y-6 reveal" style="transition-delay: 200ms;">
+                        <img src="https://images.unsplash.com/photo-1611162458324-aae1eb4129a4?q=80&w=1000&auto=format&fit=crop" alt="Grãos de Café" class="w-full h-80 object-cover rounded-none shadow-lg">
+                        <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=1000&auto=format&fit=crop" alt="Interior da Cafeteria" class="w-full h-64 object-cover rounded-none shadow-lg ml-auto w-4/5 -mt-20 border-8 border-cafe-50">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= PÁGINA 3: CARDÁPIO ================= -->
+        <div id="page-cardapio" class="page-content hidden-page bg-cafe-50 pt-10 pb-24">
+            <div class="text-center py-16 px-4 reveal">
+                <span class="text-cafe-500 uppercase tracking-widest text-sm font-bold mb-2 block">Menu</span>
+                <h1 class="font-display text-5xl md:text-6xl font-bold text-cafe-800 mb-6">Nosso Cardápio</h1>
+                <p class="text-cafe-800/70 max-w-2xl mx-auto text-lg">Preparado com grãos de torra fresca e ingredientes selecionados de produtores locais.</p>
+            </div>
+
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+                
+                <!-- Categoria: Cafés Quentes -->
+                <div class="reveal">
+                    <div class="flex items-center gap-4 mb-10">
+                        <h2 class="font-display text-3xl font-bold text-cafe-800">Cafés Quentes</h2>
+                        <div class="h-[1px] bg-cafe-300 flex-grow"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8">
+                        <!-- Item -->
+                        <div class="flex justify-between items-end border-b border-cafe-300 border-dashed pb-2">
+                            <div>
+                                <h3 class="font-bold text-cafe-800 text-lg">Espresso Duplo</h3>
+                                <p class="text-sm text-cafe-800/60 mt-1">Blend da casa, encorpado com notas de chocolate.</p>
+                            </div>
+                            <span class="font-display text-xl text-cafe-500 font-bold ml-4">R$ 9</span>
+                        </div>
+                        <!-- Item -->
+                        <div class="flex justify-between items-end border-b border-cafe-300 border-dashed pb-2">
+                            <div>
+                                <h3 class="font-bold text-cafe-800 text-lg">Cappuccino Tradicional</h3>
+                                <p class="text-sm text-cafe-800/60 mt-1">Espresso, leite vaporizado e crema perfeita.</p>
+                            </div>
+                            <span class="font-display text-xl text-cafe-500 font-bold ml-4">R$ 14</span>
+                        </div>
+                        <!-- Item -->
+                        <div class="flex justify-between items-end border-b border-cafe-300 border-dashed pb-2">
+                            <div>
+                                <h3 class="font-bold text-cafe-800 text-lg">V60 / Pour Over</h3>
+                                <p class="text-sm text-cafe-800/60 mt-1">Café coado na hora. Escolha o grão do dia.</p>
+                            </div>
+                            <span class="font-display text-xl text-cafe-500 font-bold ml-4">R$ 16</span>
+                        </div>
+                        <!-- Item -->
+                        <div class="flex justify-between items-end border-b border-cafe-300 border-dashed pb-2">
+                            <div>
+                                <h3 class="font-bold text-cafe-800 text-lg">Flat White</h3>
+                                <p class="text-sm text-cafe-800/60 mt-1">Espresso duplo com uma fina camada de leite.</p>
+                            </div>
+                            <span class="font-display text-xl text-cafe-500 font-bold ml-4">R$ 15</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categoria: Gelados -->
+                <div class="reveal">
+                    <div class="flex items-center gap-4 mb-10">
+                        <h2 class="font-display text-3xl font-bold text-cafe-800">Bebidas Geladas</h2>
+                        <div class="h-[1px] bg-cafe-300 flex-grow"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8">
+                        <div class="flex justify-between items-end border-b border-cafe-300 border-dashed pb-2">
+                            <div>
+                                <h3 class="font-bold text-cafe-800 text-lg">Cold Brew Macerado</h3>
+                                <p class="text-sm text-cafe-800/60 mt-1">Extraído a frio por 18 horas. Suave e refrescante.</p>
+                            </div>
+                            <span class="font-display text-xl text-cafe-500 font-bold ml-4">R$ 18</span>
+                        </div>
+                        <div class="flex justify-between items-end border-b border-cafe-300 border-dashed pb-2">
+                            <div>
+                                <h3 class="font-bold text-cafe-800 text-lg">Iced Latte</h3>
+                                <p class="text-sm text-cafe-800/60 mt-1">Espresso, leite frio e gelo.</p>
+                            </div>
+                            <span class="font-display text-xl text-cafe-500 font-bold ml-4">R$ 15</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categoria: Comidas -->
+                <div class="reveal">
+                    <div class="flex items-center gap-4 mb-10">
+                        <h2 class="font-display text-3xl font-bold text-cafe-800">Para Acompanhar</h2>
+                        <div class="h-[1px] bg-cafe-300 flex-grow"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+                        <div class="bg-cafe-100 p-6 text-center border border-cafe-300 hover:shadow-lg transition-shadow">
+                            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=600&auto=format&fit=crop" alt="Croissant" class="w-full h-48 object-cover mb-4">
+                            <h3 class="font-display text-xl font-bold text-cafe-800 mb-2">Croissant Francês</h3>
+                            <p class="text-sm text-cafe-800/70 mb-4">Manteiga pura, assado na hora.</p>
+                            <span class="font-bold text-cafe-500">R$ 12</span>
+                        </div>
+                        <div class="bg-cafe-100 p-6 text-center border border-cafe-300 hover:shadow-lg transition-shadow">
+                            <img src="https://images.unsplash.com/photo-1621236378699-8597faf6a176?q=80&w=600&auto=format&fit=crop" alt="Bolo" class="w-full h-48 object-cover mb-4">
+                            <h3 class="font-display text-xl font-bold text-cafe-800 mb-2">Bolo de Cenoura</h3>
+                            <p class="text-sm text-cafe-800/70 mb-4">Com generosa calda de chocolate amargo.</p>
+                            <span class="font-bold text-cafe-500">R$ 14</span>
+                        </div>
+                        <div class="bg-cafe-100 p-6 text-center border border-cafe-300 hover:shadow-lg transition-shadow">
+                            <img src="https://images.unsplash.com/photo-1626082896492-766af4eb6501?q=80&w=600&auto=format&fit=crop" alt="Pão de Queijo" class="w-full h-48 object-cover mb-4">
+                            <h3 class="font-display text-xl font-bold text-cafe-800 mb-2">Pão de Queijo</h3>
+                            <p class="text-sm text-cafe-800/70 mb-4">Receita mineira tradicional, queijo curado.</p>
+                            <span class="font-bold text-cafe-500">R$ 8</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= PÁGINA 4: LOJAS / CONTATO ================= -->
+        <div id="page-lojas" class="page-content hidden-page bg-cafe-50 pt-10 pb-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                    <!-- Infos e Endereços -->
+                    <div class="reveal">
+                        <h1 class="font-display text-4xl md:text-5xl font-bold text-cafe-800 mb-6">Visite nossa Casa</h1>
+                        <p class="text-lg text-cafe-800/70 mb-10">Aceitamos reservas para reuniões pequenas e oferecemos pacotes de grãos moídos na hora para você levar para casa.</p>
+                        
+                        <div class="space-y-8">
+                            <div class="border-l-2 border-cafe-500 pl-6">
+                                <h3 class="font-display text-2xl font-bold text-cafe-800 mb-2">Unidade Centro Histórico</h3>
+                                <p class="text-cafe-800/80 mb-2"><i class="ph ph-map-pin mr-2 text-cafe-500"></i> Rua das Pedras, 142 - Centro</p>
+                                <p class="text-cafe-800/80 mb-2"><i class="ph ph-clock mr-2 text-cafe-500"></i> Seg a Sáb: 08:00 - 19:00</p>
+                                <p class="text-cafe-800/80"><i class="ph ph-phone mr-2 text-cafe-500"></i> (11) 3333-4444</p>
+                            </div>
+                            
+                            <div class="border-l-2 border-cafe-300 pl-6">
+                                <h3 class="font-display text-2xl font-bold text-cafe-800 mb-2">Unidade Jardim Botânico</h3>
+                                <p class="text-cafe-800/80 mb-2"><i class="ph ph-map-pin mr-2 text-cafe-500"></i> Av. das Flores, 890 - Loja 2</p>
+                                <p class="text-cafe-800/80 mb-2"><i class="ph ph-clock mr-2 text-cafe-500"></i> Ter a Dom: 09:00 - 20:00</p>
+                                <p class="text-cafe-800/80"><i class="ph ph-phone mr-2 text-cafe-500"></i> (11) 3333-5555</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulário de Contato -->
+                    <div class="bg-cafe-100 p-8 md:p-10 border border-cafe-300 reveal" style="transition-delay: 200ms;">
+                        <h3 class="font-display text-3xl font-bold text-cafe-800 mb-6">Fale Conosco / Encomendas</h3>
+                        <form onsubmit="event.preventDefault(); document.getElementById('form-msg').classList.remove('hidden'); this.reset();" class="space-y-6">
+                            <div>
+                                <label class="block text-sm text-cafe-800 mb-2">Nome</label>
+                                <input type="text" required class="w-full bg-cafe-50 border border-cafe-300 px-4 py-3 text-cafe-800 focus:outline-none focus:border-cafe-500 transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-cafe-800 mb-2">E-mail</label>
+                                <input type="email" required class="w-full bg-cafe-50 border border-cafe-300 px-4 py-3 text-cafe-800 focus:outline-none focus:border-cafe-500 transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-cafe-800 mb-2">Assunto</label>
+                                <select class="w-full bg-cafe-50 border border-cafe-300 px-4 py-3 text-cafe-800 focus:outline-none focus:border-cafe-500 transition-colors">
+                                    <option>Dúvida Geral</option>
+                                    <option>Encomenda de Grãos</option>
+                                    <option>Reserva de Mesa</option>
+                                    <option>Trabalhe Conosco</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-cafe-800 mb-2">Mensagem</label>
+                                <textarea required rows="4" class="w-full bg-cafe-50 border border-cafe-300 px-4 py-3 text-cafe-800 focus:outline-none focus:border-cafe-500 transition-colors resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full btn-primary py-4 uppercase tracking-widest font-bold">
+                                Enviar Mensagem
+                            </button>
+                            
+                            <div id="form-msg" class="hidden mt-4 p-4 bg-green-100 text-green-800 border border-green-300 text-center text-sm">
+                                Obrigado! Recebemos sua mensagem e responderemos em breve.
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-cafe-900 text-cafe-50 pt-16 pb-8 border-t-[8px] border-cafe-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12 text-center md:text-left">
+                
+                <!-- Brand -->
+                <div class="flex flex-col items-center md:items-start">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i class="ph ph-coffee text-cafe-500 text-3xl"></i>
+                        <span class="font-display font-bold text-2xl tracking-wide">Aroma&Origem</span>
+                    </div>
+                    <p class="text-cafe-100/70 mb-6 max-w-xs">Torrefação artesanal e cafeteria focada em extrair o melhor de cada grão brasileiro.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="text-cafe-100/70 hover:text-cafe-500 transition-colors"><i class="ph-fill ph-instagram-logo text-2xl"></i></a>
+                        <a href="#" class="text-cafe-100/70 hover:text-cafe-500 transition-colors"><i class="ph-fill ph-facebook-logo text-2xl"></i></a>
+                    </div>
+                </div>
+                
+                <!-- Links -->
+                <div class="flex flex-col items-center md:items-start">
+                    <h4 class="font-display text-xl font-bold mb-6 text-cafe-300">Explorar</h4>
+                    <ul class="space-y-3">
+                        <li><button onclick="navigate('home')" class="text-cafe-100/70 hover:text-white transition-colors">Início</button></li>
+                        <li><button onclick="navigate('sobre')" class="text-cafe-100/70 hover:text-white transition-colors">Nossa Essência</button></li>
+                        <li><button onclick="navigate('cardapio')" class="text-cafe-100/70 hover:text-white transition-colors">Cardápio Completo</button></li>
+                        <li><button onclick="navigate('lojas')" class="text-cafe-100/70 hover:text-white transition-colors">Lojas e Contato</button></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="flex flex-col items-center md:items-start">
+                    <h4 class="font-display text-xl font-bold mb-6 text-cafe-300">Clube do Café</h4>
+                    <p class="text-cafe-100/70 mb-4">Assine para receber novidades sobre novas torras e eventos de degustação.</p>
+                    <div class="flex w-full">
+                        <input type="email" placeholder="Seu e-mail" class="bg-cafe-800 text-white px-4 py-2 w-full focus:outline-none focus:ring-1 focus:ring-cafe-500">
+                        <button class="bg-cafe-500 text-cafe-900 px-4 py-2 font-bold hover:bg-cafe-300 transition-colors">
+                            <i class="ph-bold ph-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="border-t border-cafe-800 pt-8 text-center text-cafe-100/50 text-sm">
+                <p>&copy; 2026 Aroma & Origem Cafeteria. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // 1. Navegação SPA
+        const pages = ['home', 'sobre', 'cardapio', 'lojas'];
+        
+        function navigate(targetPage) {
+            // Esconde todas as páginas
+            pages.forEach(page => {
+                const el = document.getElementById('page-' + page);
+                if (el) {
+                    el.classList.add('hidden-page');
+                    el.classList.remove('block');
+                }
+            });
+            
+            // Mostra a página alvo
+            const targetEl = document.getElementById('page-' + targetPage);
+            if (targetEl) {
+                targetEl.classList.remove('hidden-page');
+                targetEl.classList.add('block');
+            }
+
+            // Atualiza links ativos
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if(link.getAttribute('data-target') === targetPage) {
+                    link.classList.remove('text-cafe-800/70', 'border-transparent');
+                    link.classList.add('text-cafe-800', 'border-cafe-800');
+                } else {
+                    link.classList.add('text-cafe-800/70', 'border-transparent');
+                    link.classList.remove('text-cafe-800', 'border-cafe-800');
+                }
+            });
+
+            // Scroll para o topo
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Fecha menu mobile
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.querySelector('#mobile-menu-btn i');
+            if (!menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+                icon.classList.remove('ph-x');
+                icon.classList.add('ph-list');
+            }
+
+            // Reinicia animações de revelação
+            setTimeout(() => {
+                document.querySelectorAll('.reveal').forEach(el => el.classList.remove('active'));
+                reveal();
+            }, 50);
+        }
+
+        // 2. Menu Mobile
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const icon = btn.querySelector('i');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+            if(menu.classList.contains('hidden')){
+                icon.classList.remove('ph-x');
+                icon.classList.add('ph-list');
+            } else {
+                icon.classList.remove('ph-list');
+                icon.classList.add('ph-x');
+            }
+        });
+
+        // 3. Scroll Reveal Animation
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 50; 
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        setTimeout(reveal, 100);
+
+        // 4. Efeito na Navbar ao fazer scroll
+        const header = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                header.classList.add('scrolled-nav');
+                header.classList.remove('py-4');
+                header.classList.add('py-2');
+            } else {
+                header.classList.remove('scrolled-nav');
+                header.classList.add('py-4');
+                header.classList.remove('py-2');
+            }
+        });
+    </script>
+</body>
+</html>
